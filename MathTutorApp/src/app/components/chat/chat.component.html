@@ -1,0 +1,53 @@
+<div class="chat-container">
+  <!-- Área donde salen los mensajes -->
+  <div class="messages-list">
+    
+    <!-- Este bloque se repite por cada mensaje -->
+    <div *ngFor="let msg of messages" 
+         [class.bot-msg]="msg.isBot" 
+         [class.user-msg]="!msg.isBot">
+      
+      <!-- Si es el bot, usamos Markdown para las mates -->
+      <ng-container *ngIf="msg.isBot">
+        <markdown [data]="msg.text"></markdown>
+      </ng-container>
+
+      <!-- Si es el usuario, texto normal -->
+      <span *ngIf="!msg.isBot">{{ msg.text }}</span>
+
+      <!-- Si el usuario subió imagen, la mostramos pequeña -->
+      <img *ngIf="msg.image" [src]="msg.image" class="msg-image">
+    </div>
+
+    <!-- Indicador de cargando -->
+    <div *ngIf="isLoading" class="loading">
+      Pensando...
+    </div>
+  </div>
+
+  <!-- Área de input (abajo) -->
+  <div class="input-area">
+    <!-- Input invisible para subir fotos -->
+    <input type="file" #fileInput (change)="onFileSelected($event)" style="display: none" accept="image/*">
+    
+    <!-- Botón de clip/cámara -->
+    <button (click)="fileInput.click()" class="btn-icon">📷</button>
+
+    <!-- Previsualización miniatura si hay foto seleccionada -->
+    <div *ngIf="selectedImage" class="preview-thumb">
+      <img [src]="selectedImage">
+      <span (click)="selectedImage = null" class="remove-x">×</span>
+    </div>
+
+    <!-- Caja de texto -->
+    <input [(ngModel)]="userInput" 
+           (keyup.enter)="sendMessage()" 
+           placeholder="Escribe tu duda de álgebra..."
+           [disabled]="isLoading">
+
+    <!-- Botón enviar -->
+    <button (click)="sendMessage()" [disabled]="isLoading || (!userInput && !selectedImage)">
+      Enviar
+    </button>
+  </div>
+</div>
